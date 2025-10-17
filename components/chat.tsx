@@ -177,7 +177,7 @@ export function Chat() {
             <div
               className={`py-2 px-4 rounded max-w-[95%] ${
                 message.role === "user"
-                  ? "bg-zinc-800 text-white"
+                  ? "bg-zinc-600/50 backdrop-blur-sm border border-zinc-700 rounded-2xl p-6 shadow-2xl text-white"
                   : message.role === "system"
                   ? "text-white mt-4"
                   : ""
@@ -216,17 +216,25 @@ export function Chat() {
         ))}
       </div>
       <div className="p-4">
-        <div className="bg-zinc-600/50 backdrop-blur-sm border border-zinc-700 rounded-2xl p-6 shadow-2xl">
-            <input
-                type="text"
-                
+        <div className="bg-zinc-600/50 backdrop-blur-sm border border-zinc-700 rounded-2xl p-4 shadow-2xl">
+            <textarea
                 placeholder="How can I animate this?"
-                className="w-full bg-transparent text-white placeholder-zinc-500 outline-none text-lg mb-6 text-wrap"
+                className="w-full bg-transparent text-white placeholder-zinc-500 outline-none text-lg scrollbar-none text-wrap resize-none"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    if (!e.shiftKey) {
+                      e.preventDefault();
+                      handleSend();
+                    }
+                  }
+                }}
             />
 
             <div className="flex items-center justify-end">
-                <button className="flex items-center justify-center bg-blue-500 hover:bg-blue-600 text-white rounded-full transition-colors w-11 h-11 font-medium">
-                <Send className="w-5 h-5 -ml-0.5 -mb-0.5" />
+                <button onClick={handleSend} className="flex items-center justify-center bg-blue-500 hover:bg-blue-600 text-white rounded-full transition-colors w-9 h-9 font-medium">
+                  <Send className="w-4 h-4 -ml-0.5 -mb-0.5" />
                 </button>
             </div>
         </div>
