@@ -1,6 +1,7 @@
 "use client";
 
 import { Chat } from "@/components/chat";
+import { examples } from "@/lib/examples";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 
@@ -10,20 +11,6 @@ export default function Playground() {
 
     const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
     const containerRef = useRef<HTMLDivElement>(null);
-
-    const llmResponse = `
-        let angle = 0;
-        p.setup = function() {
-        p.createCanvas(400, 400);
-        };
-        p.draw = function() {
-        p.background(220);
-        p.translate(200, 200);
-        p.rotate(angle);
-        p.triangle(-50, 50, 50, 50, 0, -50);
-        angle += 0.05;
-        };
-    `;
 
     useEffect(() => {
         function updateDimensions(){
@@ -47,7 +34,7 @@ export default function Playground() {
                 <Chat />
             </div>
             <div className="col-span-4" ref={containerRef}>
-                <P5Wrapper sketchCode={llmResponse} dimensions={dimensions} />
+                <P5Wrapper sketchCode={examples[8].code} dimensions={dimensions} />
             </div>
         </div>
         </div>
