@@ -129,6 +129,7 @@ export default function P5Wrapper({ sketchCode, dimensions, handleRetry }: p5Wra
                                 <input
                                     id="duration"
                                     type="number"
+                                    disabled={isRecording}
                                     className="w-12 focus:outline-none bg-zinc-600/50 border border-zinc-500/50 rounded-md p-2 text-center"
                                     value={duration}
                                     onChange={(e) => setDuration(Number(e.target.value))}
@@ -139,6 +140,7 @@ export default function P5Wrapper({ sketchCode, dimensions, handleRetry }: p5Wra
                                 <input
                                     id="fps"
                                     type="number"
+                                    disabled={isRecording}
                                     className="w-12 focus:outline-none bg-zinc-600/50 border border-zinc-500/50 rounded-md p-2 text-center"
                                     value={fps}
                                     onChange={(e) => setFps(Number(e.target.value))}

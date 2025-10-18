@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useState } from 'react';
-import { User, Crown, Sidebar, Gift, Gem } from 'lucide-react';
+import { Sidebar, Gift, Gem } from 'lucide-react';
 import Image from 'next/image';
 import { User as usertype } from '@/lib/types';
+import Link from 'next/link';
 
 interface Chat {
   id: string;
@@ -85,12 +86,13 @@ export default function HoverSidebar({ userDetails }: { userDetails: usertype | 
                     </h3>
                     <div className="space-y-1">
                     {dateChats.map((chat) => (
-                        <div
-                        key={chat.id}
-                        className="text-gray-400 hover:text-white hover:bg-zinc-800 text-sm px-3 py-2 rounded-lg cursor-pointer transition-colors"
-                        >
-                        {chat.title}
-                        </div>
+                        <Link
+                            href={`/playground?chatId=${chat.id}`}
+                            key={chat.id}
+                            className="text-gray-400 hover:text-white hover:bg-zinc-800 text-sm px-3 py-2 rounded-lg cursor-pointer transition-colors block"
+                            >
+                            {chat.title}
+                        </Link>
                     ))}
                     </div>
                 </div>
