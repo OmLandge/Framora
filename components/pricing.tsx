@@ -80,7 +80,7 @@ export default function PricingPage({ user }: { user: User | null }) {
                 Simple <span className="italic text-blue-400">Pricing</span> for Powerful <span className="italic text-blue-400">Animations</span>
             </h1>
             <h3 className="text-md md:text-lg lg:text-xl font-medium text-slate-400 pt-2 text-center">
-                No hidden fees. No credit card required to start. Upgrade anytime to unlock premium features and unlimited exports.
+                No hidden fees. No credit card required to start. Upgrade anytime to unlock premium features and unlimited animations.
             </h3>
           </div>
         </div>
