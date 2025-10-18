@@ -14,7 +14,21 @@ interface Chat {
 export default function HoverSidebar({ userDetails }: { userDetails: usertype | null }) {
   const [isOpen, setIsOpen] = useState(false);
   const [chats, setChats] = useState<Chat[]>();
-  
+
+  useEffect(() => {
+    if(!userDetails){
+      return;
+    }
+    const fetchChats = async () => {
+      const response = await fetch(`/api/ai/get-chats?userId=${userDetails.userId}`);
+      const data = await response.json();
+      console.log(data);
+      setChats(data.chats);
+    };
+    fetchChats();
+  }, [userDetails]);
+
+    
   if(!userDetails){
     return null;
   }
@@ -24,16 +38,6 @@ export default function HoverSidebar({ userDetails }: { userDetails: usertype | 
     email: userDetails.email,
     tier: "Free"
   };
-
-  useEffect(() => {
-    const fetchChats = async () => {
-      const response = await fetch(`/api/ai/get-chats?userId=${userDetails.userId}`);
-      const data = await response.json();
-      console.log(data);
-      setChats(data.chats);
-    };
-    fetchChats();
-  }, [userDetails]);
 
   return (
     <div className="relative bg-zinc-900">

@@ -3,6 +3,7 @@ import { Loader2, Send } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { User } from "@/lib/types";
+import NextImage from "next/image";
 
 interface Message {
   content: string;
@@ -342,11 +343,13 @@ export function Chat({ updateSketchCode, handleRetry, retry, queryPrompt, queryC
                     className={`px-4 rounded max-w-[95%] mt-2 ${
                       message.role === "user"
                         ? "bg-zinc-600/50 backdrop-blur-sm border border-zinc-700 rounded-2xl p-2 shadow-2xl text-white"
-                        : "text-white mt-2"
+                        : "text-zinc-400 mt-2"
                     }`}
                   >
                     {message.role === "assistant" && (
-                      <p className="font-medium pb-2">Framora</p>
+                      <div className="flex items-center gap-2 mb-2">
+                        <NextImage src="/logo.png" alt="Framora" width={80} height={80} className="invert" />
+                      </div>
                     )}
                     {isLoadingPlaceholder ? (
                       <div>
