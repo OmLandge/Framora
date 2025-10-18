@@ -6,7 +6,7 @@ export default async function PlaygroundPage() {
     const user = await syncUser();
 
     if (!user) {
-        redirect('/sign-in');
+        redirect('/');
     }
 
     return <PlaygroundClient user={user} />;

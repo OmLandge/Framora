@@ -109,17 +109,17 @@ export function Chat({ updateSketchCode, handleRetry, retry, queryPrompt, queryC
     }
   }, [displayMessages]);
 
-  const handleSend = async (retry: boolean = false, existingChatId?: string) => {
-    if (input.trim() === "" && !retry) return;
+  const handleSend = async (isRetry: boolean = false, existingChatId?: string) => {
+    if (input.trim() === "" && !isRetry) return;
 
-    console.log("retry", retry);
+    console.log("retry", isRetry);
     console.log("chatId in handleSend:", existingChatId || chatId);
 
     const currentChatId = existingChatId || chatId;
 
     let userMessage: Message = { content: input, role: "user" };
-    if (retry){
-      userMessage = { content: "There was error in previous attempt, please fix it", role: "user" };
+    if (isRetry){
+      userMessage = { content: "There was an error in the previous attempt, please fix it", role: "user" };
     }
     const assistantPlaceholder: DisplayMessage = { role: "assistant", content: undefined }; // placeholder for loader
 
@@ -270,12 +270,13 @@ export function Chat({ updateSketchCode, handleRetry, retry, queryPrompt, queryC
     }
   }, [queryChatId, user]);
 
+  // Handle retry with proper dependency and reset
   useEffect(() => {
-    if(retry){
-      handleSend(retry);
-      handleRetry();
+    if(retry && chatId){
+      handleSend(true, chatId);
+      handleRetry(); // Reset retry flag in parent
     }
-  }, [retry]);
+  }, [retry]); // Only depend on retry, chatId is captured in closure
 
   useEffect(() => {
     if(queryPrompt !== "" && queryPrompt !== lastProccessedPrompt){
@@ -376,7 +377,23 @@ export function Chat({ updateSketchCode, handleRetry, retry, queryPrompt, queryC
               if (e.key === "Enter") {
                 if (!e.shiftKey) {
                   e.preventDefault();
-                  handleSend();
+                  if(chatId){
+                    handleSend(false, chatId);
+                  } else {
+                    createChat(input, user).then((id) => {
+                      if(!id){
+                        toast.warning("Failed to create chat.")
+                        return;
+                      }
+                      console.log("Chat created with ID:", id);
+                      setChatId(id);
+                      setCreatedChat(true);
+                      toast.success("Chat created successfully.");
+                      
+                      // Now send the message with the newly created chatId
+                      handleSend(false, id);
+                    });
+                  }
                 }
               }
             }}
@@ -385,7 +402,24 @@ export function Chat({ updateSketchCode, handleRetry, retry, queryPrompt, queryC
 
           <div className="flex items-center justify-end">
             <button
-              onClick={() => handleSend()}
+              onClick={() => {
+                if(chatId){
+                  handleSend(false, chatId);
+                } else {
+                  createChat(input, user).then((id) => {
+                    if(!id){
+                      toast.warning("Failed to create chat.")
+                      return;
+                    }
+                    console.log("Chat created with ID:", id);
+                    setChatId(id);
+                    setCreatedChat(true);
+                    toast.success("Chat created successfully.");
+                    
+                    handleSend(false, id);
+                  });
+                }
+              }}
               disabled={loadingChat || loading}
               className="flex items-center justify-center bg-blue-500 hover:bg-blue-600 text-white rounded-full transition-colors w-9 h-9 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
             >
