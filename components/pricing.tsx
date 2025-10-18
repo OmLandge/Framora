@@ -1,9 +1,27 @@
+"use client";
+import { User } from '@/lib/types';
 import { Check, Gem } from 'lucide-react';
-import React from 'react';
+import { Fragment, useState } from 'react';
+import AuthModal from './auth-modal';
 
-export default function PricingPage() {
+export default function PricingPage({ user }: { user: User | null }) {
+    const [authModal, setAuthModal] = useState(false);
+
+    const handleAuthModal = (value: boolean) => {
+        setAuthModal(value)
+    }
+
+    const handleUpgrade = (planId: string) => {
+        if (user) {
+            // upgrade logic
+        } else {
+            handleAuthModal(true)
+        }
+    }
+
   const plans = [
     {
+      id: 'free',
       name: 'FREE',
       price: '₹0',
       priceUnit: 'Lifetime',
@@ -12,6 +30,7 @@ export default function PricingPage() {
       highlight: false
     },
     {
+      id: 'pro',
       name: 'PRO',
       price: '₹399',
       priceUnit: '/ mo',
@@ -20,6 +39,7 @@ export default function PricingPage() {
       highlight: true
     },
     {
+      id: 'max',
       name: 'MAX',
       price: '₹899',
       priceUnit: '/ mo',
@@ -162,6 +182,7 @@ export default function PricingPage() {
                 {plan.billing}
               </div>
               <button
+                onClick={() => handleUpgrade(plan.id)}
                 className={`w-full px-6 py-2.5 rounded transition-all duration-300 text-sm hover:scale-105 ${
                   plan.highlight
                     ? 'bg-slate-100 text-slate-900 hover:bg-white hover:shadow-lg hover:shadow-sky-500/10 font-medium'
@@ -175,7 +196,7 @@ export default function PricingPage() {
 
           {/* Feature Rows */}
           {features.map((feature, featureIdx) => (
-            <React.Fragment key={featureIdx}>
+            <Fragment key={featureIdx}>
               {/* Feature Label */}
               <div className={`p-6 h-20 flex items-center bg-slate-900/30 ${
                 featureIdx < features.length - 1 ? 'border-b border-slate-800/30' : ''
@@ -221,10 +242,11 @@ export default function PricingPage() {
                   )}
                 </div>
               ))}
-            </React.Fragment>
+            </Fragment>
           ))}
         </div>
       </div>
+      <AuthModal authModal={authModal} handleAuthModal={handleAuthModal} />
     </div>
   );
 }
