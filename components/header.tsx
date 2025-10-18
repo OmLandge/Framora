@@ -1,5 +1,6 @@
 "use client"
 
+import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs"
 import Image from "next/image"
 import { useState } from "react"
 
@@ -20,12 +21,21 @@ export function Header() {
             <a href="#" className="text-sm lg:text-base text-slate-300 hover:text-white transition-colors">
               Pricing
             </a>
-            <a href="#" className="text-sm lg:text-base text-slate-300 hover:text-white transition-colors">
-              Login
-            </a>
-            <button className="px-3 sm:px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white text-sm lg:text-base rounded-lg transition-colors font-medium">
-              Sign up
-            </button>
+             <SignedOut>
+              <SignInButton>
+                <button className="text-sm lg:text-base text-slate-300 hover:text-white transition-colors">
+                  Sign In
+                </button>
+              </SignInButton>
+              <SignUpButton>
+                <button className="px-3 sm:px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white text-sm lg:text-base rounded-lg transition-colors font-medium cursor-pointer">
+                  Sign Up
+                </button>
+              </SignUpButton>
+            </SignedOut>
+            <SignedIn>
+              <UserButton />
+            </SignedIn> 
           </nav>
 
           <button

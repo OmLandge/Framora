@@ -2,15 +2,39 @@
 
 import { Chat } from "@/components/chat";
 import { examples } from "@/lib/examples";
+import { syncUser } from "@/lib/sync-user";
 import dynamic from "next/dynamic";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 const P5Wrapper = dynamic(() => import("@/components/p5wrapper"), { ssr: false });
 
 export default function Playground() {
+    syncUser();
 
+    const queryPrompt = useSearchParams().get("prompt") ?? "";
+
+    console.log(queryPrompt);
+
+    const [sketchCode, setSketchCode] = useState("");
     const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
     const containerRef = useRef<HTMLDivElement>(null);
+    const [retry, setRetry] = useState(false);
+
+    const handleUpdate = (code: string) => {
+        setSketchCode(code);
+    }
+
+    const handleRetry = () => {
+        setRetry(true);
+    }
+
+    const handleChatRetry = () => {
+        setRetry(false);
+    }
+
+
+    console.log(retry);
 
     useEffect(() => {
         function updateDimensions(){
@@ -31,10 +55,10 @@ export default function Playground() {
         <div className="relative min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
         <div className="min-h-[calc(100vh-4.01rem)] absolute bottom-0 w-full bg-zinc-900 grid grid-cols-6">
             <div className="col-span-2 bg-zinc-800">
-                <Chat />
+                <Chat updateSketchCode={handleUpdate} retry={retry} handleRetry={handleChatRetry} queryPrompt={queryPrompt} />
             </div>
             <div className="col-span-4" ref={containerRef}>
-                <P5Wrapper sketchCode={examples[8].code} dimensions={dimensions} />
+                <P5Wrapper sketchCode={sketchCode} dimensions={dimensions} handleRetry={handleRetry} />
             </div>
         </div>
         </div>

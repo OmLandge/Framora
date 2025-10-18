@@ -1,7 +1,7 @@
-"use client"
-
+"use client";
 import { useState } from "react"
 import { ArrowRight } from "lucide-react"
+import { useRouter } from "next/navigation";
 
 export function HeroSection() {
   const [prompt, setPrompt] = useState("")
@@ -12,6 +12,11 @@ export function HeroSection() {
   "Illustrate the quadratic formula step by step",
   "Explain sorting algorithms with animation",
 ];
+
+  const router = useRouter();
+  const handleGenerate = () => {
+    router.push(`/playground?prompt=${encodeURIComponent(prompt)}`);
+  }
 
   return (
     <div className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden px-4">
@@ -65,12 +70,23 @@ export function HeroSection() {
               type="text"
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
+              onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                if (!e.shiftKey) {
+                  e.preventDefault();
+                  handleGenerate();
+                }
+              }
+              }}
               placeholder="Explain a math or science concept... (e.g., 'Show a triangle rotating')"
               className="w-full bg-transparent text-white placeholder-slate-500 outline-none text-lg mb-6 text-wrap"
             />
 
             <div className="flex items-center justify-end">
-              <button className="flex items-center gap-2 px-6 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors font-medium">
+              <button
+                onClick={handleGenerate}
+                disabled={prompt.trim() === ""}
+                className="flex items-center gap-2 px-6 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
                 Generate
                 <ArrowRight className="w-4 h-4" />
               </button>
