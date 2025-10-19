@@ -4,7 +4,7 @@ import { AzureKeyCredential } from "@azure/core-auth";
 
 const token = process.env["GITHUB_TOKEN"];
 const endpoint = "https://models.github.ai/inference";
-const model = "openai/gpt-4.1-nano";
+const model = "openai/gpt-4.1";
 
 export async function generate(messages: { role: string; content: string }[]) {
 
