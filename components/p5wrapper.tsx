@@ -9,9 +9,10 @@ interface p5WrapperProps{
     sketchCode: string;
     dimensions: {width: number, height: number};
     handleRetry: () => void;
+    userTier?: string;
 }
 
-export default function P5Wrapper({ sketchCode, dimensions, handleRetry }: p5WrapperProps) {
+export default function P5Wrapper({ sketchCode, dimensions, handleRetry, userTier = 'free' }: p5WrapperProps) {
     const canvasRef = useRef<HTMLDivElement>(null);
     const p5Ref = useRef<p5 | null>(null);
     const [isRecording, setIsRecording] = useState(false);
@@ -31,6 +32,7 @@ export default function P5Wrapper({ sketchCode, dimensions, handleRetry }: p5Wra
         }
         try {
             setError(false);
+            const showWatermark = userTier === 'free';
         const sketchFn = new Function('p', `
             p.setup = function() {
                 p.createCanvas(${dimensions.width}, ${dimensions.height});
@@ -39,6 +41,43 @@ export default function P5Wrapper({ sketchCode, dimensions, handleRetry }: p5Wra
 
             p.draw = function() {
                 ${sketchCode}
+
+                // Add watermark for free tier users
+                ${showWatermark ? `
+                p.push();
+                p.textAlign(p.RIGHT, p.BOTTOM);
+                p.textSize(25);
+                p.textStyle(p.BOLD);
+
+                // Glass effect background
+                p.fill(255, 255, 255, 40); // Very transparent white
+                p.noStroke();
+                p.rect(${dimensions.width} - 135, ${dimensions.height} - 45, 125, 35, 8);
+
+                // Backdrop blur effect with multiple layers
+                p.fill(200, 220, 255, 20);
+                p.noStroke();
+                p.rect(${dimensions.width} - 135, ${dimensions.height} - 45, 125, 35, 8);
+
+                // White glow/highlight on top
+                p.fill(255, 255, 255, 220);
+                p.noStroke();
+                p.textFont('Georgia');
+                p.text('Framora', ${dimensions.width} - 13, ${dimensions.height} - 13);
+
+                // Shadow/depth effect
+                p.fill(100, 120, 150, 150);
+                p.textFont('Georgia');
+                p.text('Framora', ${dimensions.width} - 13, ${dimensions.height} - 13);
+
+                // Border for glass effect
+                p.noFill();
+                p.stroke(255, 255, 255, 60);
+                p.strokeWeight(1);
+                p.rect(${dimensions.width} - 135, ${dimensions.height} - 45, 125, 35, 8);
+
+                p.pop();
+                ` : ''}
             };
 
             p.windowResized = function() {

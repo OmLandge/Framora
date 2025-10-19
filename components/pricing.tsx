@@ -1,6 +1,6 @@
 "use client";
 import { User } from '@/lib/types';
-import { Check, Gem } from 'lucide-react';
+import { Check, Gem, X } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import AuthModal from './auth-modal';
 
@@ -50,12 +50,12 @@ export default function PricingPage({ user }: { user: User | null }) {
   ];
 
   const features = [
-    { label: 'Animations per day', values: ['10', '50', 'Unlimited'], hasTooltip: false },
-    { label: 'Animation duration per clip', values: ['3 min', '10 min', '30 min'] },
+    { label: 'Requests per month', values: ['50', '100', '300'], hasTooltip: false },
+    { label: 'Model Access', values: ['Lite', 'Pro', 'Pro']},
+    { label: 'Watermark', values: [true, false, false] },
     { label: 'Commercial use', values: [false, true, true] },
     { label: 'Unlimited Exports', values: [true, true, true] },
     { label: 'Export Format', values: ['WEBM', 'WEBM', 'WEBM'] },
-    { label: 'Early Access', values: [false, false, true] },
   ];
 
   return (
@@ -138,7 +138,9 @@ export default function PricingPage({ user }: { user: User | null }) {
                             <Check className="w-4 h-4 text-sky-400/80" />
                           </div>
                         ) : (
-                          <div className="w-7 h-7"></div>
+                          <div className="w-7 h-7 rounded-full bg-red-500/15 flex items-center justify-center">
+                            <X className="w-4 h-4 text-red-400/80" />
+                          </div>
                         )
                       ) : (
                         <span className="text-sm">{feature.values[idx]}</span>
@@ -233,7 +235,13 @@ export default function PricingPage({ user }: { user: User | null }) {
                         }`} />
                       </div>
                     ) : (
-                      <span className={plan.highlight ? 'text-slate-300' : 'text-slate-400'}>-</span>
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                        plan.highlight ? 'bg-red-500/20' : 'bg-red-500/15'
+                      }`}>
+                        <X className={`w-5 h-5 ${
+                          plan.highlight ? 'text-red-300/90' : 'text-red-400/80'
+                        }`} />
+                      </div>
                     )
                   ) : (
                     <span className={plan.highlight ? 'text-slate-300' : 'text-slate-400'}>

@@ -2,6 +2,7 @@
 
 import { Chat } from "@/components/chat";
 import { User } from "@/lib/types";
+import { Eye, MessageSquare } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -20,6 +21,7 @@ export default function PlaygroundClient({ user }: PlaygroundClientProps) {
     const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
     const containerRef = useRef<HTMLDivElement>(null);
     const [retry, setRetry] = useState(false);
+    const [activeView, setActiveView] = useState<"chat" | "preview">("chat");
 
     const handleUpdate = (code: string) => {
         setSketchCode(code);
@@ -48,12 +50,12 @@ export default function PlaygroundClient({ user }: PlaygroundClientProps) {
         return () => {
             window.removeEventListener("resize", updateDimensions);
         };
-    }, []);
+    }, [activeView]);
 
     return (
         <div className="relative min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
-            <div className="min-h-[calc(100vh-4.01rem)] absolute bottom-0 w-full bg-zinc-900 grid grid-cols-6">
-                <div className="col-span-2 bg-zinc-800">
+            <div className="min-h-[calc(100vh-4.01rem)] absolute bottom-0 w-full bg-zinc-900 grid grid-cols-1 md:grid-cols-6">
+                <div className={`${activeView === "preview" ? "hidden" : "block"} md:block md:col-span-2 bg-zinc-800`}>
                     <Chat
                         updateSketchCode={handleUpdate}
                         retry={retry}
@@ -63,13 +65,37 @@ export default function PlaygroundClient({ user }: PlaygroundClientProps) {
                         user={user}
                     />
                 </div>
-                <div className="col-span-4" ref={containerRef}>
+                <div className={`${activeView === "chat" ? "hidden" : "block"} md:block md:col-span-4`} ref={containerRef}>
                     <P5Wrapper
                         sketchCode={sketchCode}
                         dimensions={dimensions}
                         handleRetry={handleRetry}
                     />
                 </div>
+            </div>
+
+            {/* Floating Mobile Navigation - Bottom Left */}
+            <div className="md:hidden fixed bottom-6 left-8 z-50 flex rounded-lg overflow-hidden shadow-lg">
+                <button
+                    onClick={() => setActiveView("chat")}
+                    className={`py-2 px-3 text-sm font-medium transition-all ${
+                        activeView === "chat"
+                            ? "bg-blue-500 text-white"
+                            : "bg-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-700"
+                    }`}
+                >
+                    <MessageSquare size={15} />
+                </button>
+                <button
+                    onClick={() => setActiveView("preview")}
+                    className={`py-2 px-3 text-sm font-medium transition-all ${
+                        activeView === "preview"
+                            ? "bg-blue-500 text-white"
+                            : "bg-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-700"
+                    }`}
+                >
+                    <Eye size={15} />
+                </button>
             </div>
         </div>
     );

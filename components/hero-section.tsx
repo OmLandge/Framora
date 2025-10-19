@@ -56,7 +56,7 @@ export function HeroSection({ isLoggedIn }: { isLoggedIn: boolean }) {
       </div>
 
       {/* Content */}
-      <div className="relative z-10 max-w-3xl mx-auto text-center">
+      <div className="relative pt-25 pb-20 z-10 max-w-3xl mx-auto text-center">
         {/* Badge */}
         <div className="mb-8 inline-flex items-center gap-2 px-4 py-2 rounded-full border border-slate-700 bg-slate-900/50 backdrop-blur-sm">
           <svg className="w-4 h-4 text-blue-400" fill="currentColor" viewBox="0 0 24 24">

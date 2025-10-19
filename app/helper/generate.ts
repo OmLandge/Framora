@@ -28,6 +28,8 @@ export async function generate(messages: { role: string; content: string }[]) {
     throw response.body.error;
   }
 
-  console.log(response.body.choices[0].message.content);
+  console.log("token count", response.body.usage.total_tokens);
+
+  // console.log(response.body.choices[0].message.content);
   return response.body.choices[0].message.content;
 }
