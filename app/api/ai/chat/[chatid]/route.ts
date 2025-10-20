@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { syncUser } from "@/lib/sync-user";
 
 export async function GET(
   req: NextRequest,
@@ -7,6 +8,11 @@ export async function GET(
 ) {
   // Await the params
   const { chatid } = await params;
+
+  const user = await syncUser();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   
   console.log("Fetching messages for chatId:", chatid);
   

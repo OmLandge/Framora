@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { syncUser } from "@/lib/sync-user";
 
 export async function POST(req: NextRequest) {
+  const user = await syncUser();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   try {
     const { chatId, role, content, sketchCode } = await req.json();
     
