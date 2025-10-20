@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import Razorpay from "razorpay";
-import { calculatePrice } from "@/lib/plans";
+import { calculatePrice, PLAN_CONFIG } from "@/lib/plans";
 
 const razorpay = new Razorpay({
   key_id: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID!,
@@ -14,6 +14,20 @@ export async function POST(request: NextRequest) {
     if (!userId || !plan || !billingInterval) {
       return NextResponse.json(
         { error: "Missing required fields" },
+        { status: 400 }
+      );
+    }
+    
+    if (!PLAN_CONFIG[plan as keyof typeof PLAN_CONFIG]) {
+      return NextResponse.json(
+        { error: "Invalid plan" },
+        { status: 400 }
+      );
+    }
+
+    if(billingInterval !== "MONTHLY" && billingInterval !== "YEARLY") {
+      return NextResponse.json(
+        { error: "Invalid billing interval" },
         { status: 400 }
       );
     }
