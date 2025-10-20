@@ -35,8 +35,6 @@ export default function PlaygroundClient({ user }: PlaygroundClientProps) {
         setRetry(false);
     };
 
-    console.log(retry);
-
     useEffect(() => {
         function updateDimensions() {
             if (containerRef.current) {

@@ -4,16 +4,14 @@ import { AzureKeyCredential } from "@azure/core-auth";
 
 const token = process.env["GITHUB_TOKEN"];
 const endpoint = "https://models.github.ai/inference";
-const model = "openai/gpt-4.1";
 
-export async function generate(messages: { role: string; content: string }[]) {
+export async function generate(messages: { role: string; content: string }[], model: string = "openai/gpt-4.1-nano") {
 
   const client = ModelClient(
     endpoint,
     new AzureKeyCredential(token ?? ""),
   );
 
-  console.log(messages, token);
 
   const response = await client.path("/chat/completions").post({
     body: {
@@ -28,8 +26,5 @@ export async function generate(messages: { role: string; content: string }[]) {
     throw response.body.error;
   }
 
-  console.log("token count", response.body.usage.total_tokens);
-
-  // console.log(response.body.choices[0].message.content);
   return response.body.choices[0].message.content;
 }

@@ -7,13 +7,11 @@ export async function checkAndExpireSubscription(userId: string) {
 
   if (!subscription) return null;
 
-  // Check if expired
   if (
     subscription.validUntil && 
     subscription.validUntil <= new Date() && 
     subscription.status === "active"
   ) {
-    // Expire subscription
     await prisma.subscription.update({
       where: { userId },
       data: {

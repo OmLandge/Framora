@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 
 export async function GET(request: NextRequest) {
-  // Verify cron secret
   const authHeader = request.headers.get("authorization");
   if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -11,7 +10,6 @@ export async function GET(request: NextRequest) {
   try {
     const now = new Date();
     
-    // Find all active subscriptions
     const subscriptions = await prisma.subscription.findMany({
       where: {
         status: "active",
@@ -22,7 +20,6 @@ export async function GET(request: NextRequest) {
     let expiredCount = 0;
 
     for (const sub of subscriptions) {
-      // Check if subscription expired
       if (sub.validUntil && sub.validUntil <= now) {
         await prisma.subscription.update({
           where: { id: sub.id },
@@ -37,14 +34,11 @@ export async function GET(request: NextRequest) {
         continue;
       }
 
-      // Check if it's time to reset credits
       if (sub.lastResetAt) {
         const nextResetDate = new Date(sub.lastResetAt);
         
-        // Add 1 month to last reset date
         nextResetDate.setMonth(nextResetDate.getMonth() + 1);
         
-        // If next reset date has passed, reset credits
         if (now >= nextResetDate) {
           await prisma.subscription.update({
             where: { id: sub.id },
@@ -56,7 +50,6 @@ export async function GET(request: NextRequest) {
           resetCount++;
         }
       } else {
-        // First time reset (shouldn't happen, but handle it)
         await prisma.subscription.update({
           where: { id: sub.id },
           data: {

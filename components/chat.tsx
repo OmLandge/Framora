@@ -24,8 +24,12 @@ interface ChatProps {
   user: User;
 }
 
+interface Credit{
+  creditsRemaining: number;
+  lastResetAt: Date;
+}
+
 const createChat = async (title: string, user: User) => {
-    console.log("user", user);
     if (!user) {
         return null;
     }
@@ -101,6 +105,7 @@ export function Chat({ updateSketchCode, handleRetry, retry, queryPrompt, queryC
   const [chatId, setChatId] = useState<string | null>(null);
   const [createdChat, setCreatedChat] = useState(false);
   const [loadingChat, setLoadingChat] = useState(false);
+  const [credits, setCredits] = useState<Credit>();
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -110,11 +115,21 @@ export function Chat({ updateSketchCode, handleRetry, retry, queryPrompt, queryC
     }
   }, [displayMessages]);
 
+  useEffect(() => {
+    const fetchCredits = async () => {
+      const res = await fetch("/api/payment/get-credits");
+      if (!res.ok) {
+        toast.error("Failed to fetch credits");
+        return;
+      }
+      const data = await res.json();
+      setCredits(data);
+    };
+    fetchCredits();
+  }, []);
+
   const handleSend = async (isRetry: boolean = false, existingChatId?: string) => {
     if (input.trim() === "" && !isRetry) return;
-
-    console.log("retry", isRetry);
-    console.log("chatId in handleSend:", existingChatId || chatId);
 
     const currentChatId = existingChatId || chatId;
 
@@ -122,22 +137,19 @@ export function Chat({ updateSketchCode, handleRetry, retry, queryPrompt, queryC
     if (isRetry){
       userMessage = { content: "There was an error in the previous attempt, please fix it", role: "user" };
     }
-    const assistantPlaceholder: DisplayMessage = { role: "assistant", content: undefined }; // placeholder for loader
+    const assistantPlaceholder: DisplayMessage = { role: "assistant", content: undefined };
 
-    // Add user message and assistant placeholder for loader
     setMessages((prev) => [...prev, userMessage]);
     setDisplayMessages((prev) => [...prev, userMessage, assistantPlaceholder]);
     setInput("");
     setLoading(true);
 
     if(currentChatId){
-      console.log("Saving user message for chatId:", currentChatId);
       saveMessage(currentChatId, "user", userMessage.content, "", user).then((res) => {
         if(!res){
           toast.warning("Failed to save user message.")
           return;
         }
-        console.log("User message saved successfully");
       });
     } else {
       console.log("No chatId available, skipping save");
@@ -152,6 +164,8 @@ export function Chat({ updateSketchCode, handleRetry, retry, queryPrompt, queryC
         messages: [...messages, userMessage],
       }),
     });
+
+    setCredits((prev) => prev ? { ...prev, creditsRemaining: prev.creditsRemaining - 1 } : prev);
 
     if (!res.body) {
       console.error("No response body");
@@ -172,19 +186,16 @@ export function Chat({ updateSketchCode, handleRetry, retry, queryPrompt, queryC
     setMessages((prev) => [...prev, { content: data.response, role: "assistant" }]);
 
     if(currentChatId){
-      console.log("Saving assistant message for chatId:", currentChatId);
       saveMessage(currentChatId, "assistant", data.response, resMsg.sketch_code, user).then((res) => {
         if(!res){
           toast.warning("Failed to save assistant message.")
           return;
         }
-        console.log("Assistant message saved successfully");
       });
     } else {
       console.log("No chatId available, skipping save");
     }
 
-    // Replace placeholder with actual assistant message content
     setDisplayMessages((prev) => {
       const newMessages = [...prev];
       const placeholderIndex = newMessages.findIndex(
@@ -204,7 +215,6 @@ export function Chat({ updateSketchCode, handleRetry, retry, queryPrompt, queryC
     setLoading(false);
   };
 
-  // Load existing chat messages
   useEffect(() => {
     if(queryChatId && queryChatId !== "" && user){
       setLoadingChat(true);
@@ -217,19 +227,16 @@ export function Chat({ updateSketchCode, handleRetry, retry, queryPrompt, queryC
           return;
         }
 
-        // Parse and set messages
         if(data.messages && data.messages.length > 0){
           const loadedMessages: Message[] = [];
           const loadedDisplayMessages: DisplayMessage[] = [];
 
           data.messages.forEach((msg: any) => {
-            // For the messages array (sent to AI)
             loadedMessages.push({
               content: msg.content,
               role: msg.role as "user" | "assistant"
             });
 
-            // For display messages, parse assistant messages to show chat_response
             if(msg.role === "assistant"){
               try {
                 const parsedContent = JSON.parse(msg.content);
@@ -238,12 +245,10 @@ export function Chat({ updateSketchCode, handleRetry, retry, queryPrompt, queryC
                   content: parsedContent.chat_response || msg.content
                 });
                 
-                // Update sketch code with the last assistant's sketch_code
                 if(parsedContent.sketch_code){
                   updateSketchCode(parsedContent.sketch_code);
                 }
               } catch (e) {
-                // If parsing fails, use content as is
                 loadedDisplayMessages.push({
                   role: "assistant",
                   content: msg.content
@@ -271,13 +276,12 @@ export function Chat({ updateSketchCode, handleRetry, retry, queryPrompt, queryC
     }
   }, [queryChatId, user]);
 
-  // Handle retry with proper dependency and reset
   useEffect(() => {
     if(retry && chatId){
       handleSend(true, chatId);
-      handleRetry(); // Reset retry flag in parent
+      handleRetry();
     }
-  }, [retry]); // Only depend on retry, chatId is captured in closure
+  }, [retry]);
 
   useEffect(() => {
     if(queryPrompt !== "" && queryPrompt !== lastProccessedPrompt){
@@ -288,25 +292,21 @@ export function Chat({ updateSketchCode, handleRetry, retry, queryPrompt, queryC
 
   useEffect(() => {
     if(input !== "" && input === lastProccessedPrompt && !queryChatId){
-      // First create the chat, then send the message
       createChat(input, user).then((id) => {
         if(!id){
           toast.warning("Failed to create chat.")
           return;
         }
-        console.log("Chat created with ID:", id);
         setChatId(id);
         setCreatedChat(true);
         toast.success("Chat created successfully.");
         
-        // Now send the message with the newly created chatId
         handleSend(false, id);
       });
     }
   }, [input, lastProccessedPrompt]);
 
   useEffect(() => {
-    // After processing the query prompt and storing chat in db update url to have chat id
     if(createdChat && chatId){
       if (window.history && window.history.replaceState) {
         const newUrl = `${window.location.origin}${window.location.pathname}?chatId=${chatId}`;
@@ -317,7 +317,6 @@ export function Chat({ updateSketchCode, handleRetry, retry, queryPrompt, queryC
 
   return (
     <div className="h-[calc(100vh-56px)] flex flex-col">
-      {/* Messages */}
       <div className="flex-1 overflow-y-auto scrollbar-custom p-4 space-y-2">
         {loadingChat ? (
           <div className="flex items-center justify-center h-full">
@@ -370,7 +369,10 @@ export function Chat({ updateSketchCode, handleRetry, retry, queryPrompt, queryC
         )}
       </div>
       <div className="p-4">
-        <div className="bg-zinc-600/50 backdrop-blur-sm border border-zinc-700 rounded-2xl p-4 shadow-2xl">
+        <div className="bg-zinc-600/50 backdrop-blur-sm border border-zinc-700 rounded-2xl p-4 shadow-2xl relative">
+          <div className="text-zinc-400 text-xs lg:text-sm mb-2 bg-zinc-900 rounded-lg rounded-b-none absolute -top-8.5 lg:-top-9.5 right-1/2 translate-x-1/2 py-2 px-4 w-[calc(100%-40px)] flex items-center justify-between z-10">
+            <p>Credits Left: {credits?.creditsRemaining}</p> <p>Reset At: {credits?.lastResetAt ? new Date(new Date(credits.lastResetAt).setMonth(new Date(credits.lastResetAt).getMonth() + 1)).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" }) : ""}</p>
+          </div>
           <textarea
             placeholder="How can I animate this?"
             className="w-full bg-transparent text-white placeholder-zinc-500 outline-none text-lg scrollbar-none text-wrap resize-none"
@@ -388,12 +390,10 @@ export function Chat({ updateSketchCode, handleRetry, retry, queryPrompt, queryC
                         toast.warning("Failed to create chat.")
                         return;
                       }
-                      console.log("Chat created with ID:", id);
                       setChatId(id);
                       setCreatedChat(true);
                       toast.success("Chat created successfully.");
                       
-                      // Now send the message with the newly created chatId
                       handleSend(false, id);
                     });
                   }
@@ -414,7 +414,6 @@ export function Chat({ updateSketchCode, handleRetry, retry, queryPrompt, queryC
                       toast.warning("Failed to create chat.")
                       return;
                     }
-                    console.log("Chat created with ID:", id);
                     setChatId(id);
                     setCreatedChat(true);
                     toast.success("Chat created successfully.");

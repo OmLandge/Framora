@@ -22,7 +22,6 @@ export default function HoverSidebar({ userDetails }: { userDetails: usertype | 
     const fetchChats = async () => {
       const response = await fetch(`/api/ai/get-chats?userId=${userDetails.userId}`);
       const data = await response.json();
-      console.log(data);
       setChats(data.chats);
     };
     fetchChats();
@@ -68,7 +67,6 @@ export default function HoverSidebar({ userDetails }: { userDetails: usertype | 
             </h2>
             
             {chats && (() => {
-                // Group chats by date
                 const groupedChats = chats.reduce((acc, chat) => {
                 const dateKey = new Intl.DateTimeFormat("en-GB", {
                     day: "2-digit",

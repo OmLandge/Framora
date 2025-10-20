@@ -17,7 +17,6 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  console.log(userId);
 
   try {
     const chats = await prisma.chat.findMany({
@@ -34,7 +33,6 @@ export async function GET(req: NextRequest) {
       },
     });
 
-    console.log(chats);
 
     return NextResponse.json({ chats });
   } catch (error) {

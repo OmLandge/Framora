@@ -68,19 +68,16 @@ model Subscription {
   plan               Plan            @default(FREE)
   billingInterval    BillingInterval @default(MONTHLY)
 
-  // Razorpay one-time payment fields
-  razorpayOrderId    String?         // order_xxxxx
-  razorpayPaymentId  String?         // pay_xxxxx
-  status             String          @default("active") // active, expired
+  razorpayOrderId    String?         
+  razorpayPaymentId  String?         
+  status             String          @default("active") 
 
-  // Credits
   creditsRemaining   Int             @default(50)
   monthlyCreditCap   Int             @default(50)
   lastResetAt        DateTime?
 
-  // Validity period
   validFrom          DateTime?
-  validUntil         DateTime?       // Expires after this date
+  validUntil         DateTime?
 
   createdAt          DateTime        @default(now())
   updatedAt          DateTime        @updatedAt

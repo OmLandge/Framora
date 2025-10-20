@@ -1,35 +1,52 @@
 "use client";
 import { User } from '@/lib/types';
-import { Check, Gem, X } from 'lucide-react';
-import { Fragment, useState } from 'react';
+import { ArrowRight, Check, Gem, X } from 'lucide-react';
+import { Fragment, useEffect, useState } from 'react';
 import AuthModal from './auth-modal';
 import { Switch } from './ui/switch';
 import { calculatePrice } from '@/lib/plans';
 import axios from 'axios';
 import { useRouter } from 'next/navigation';
 
+interface Subscription {
+  status: "active" | "expired";
+  plan: "FREE" | "PRO" | "MAX";
+}
+
 export default function PricingPage({ user }: { user: User | null }) {
     const [loading, setLoading] = useState(false);
     const [selectedPlan, setSelectedPlan] = useState<"PRO" | "MAX">("PRO");
     const [authModal, setAuthModal] = useState(false);
     const [isMonthly, setIsMonthly] = useState(false);
-    const [billingInterval, setBillingInterval] = useState<"MONTHLY" | "YEARLY">("MONTHLY");
+    const [billingInterval, setBillingInterval] = useState<"MONTHLY" | "YEARLY">("YEARLY");
+    const [subscription, setSubscription] = useState<Subscription | null>(null);
     const router = useRouter();
+
+    useEffect(() => {
+      if (user) {
+        fetch("/api/payment/get-subscription", {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }).then((res) => res.json()).then((data) => {
+          setSubscription(data.subscription);
+        }).catch((error) => {
+          setSubscription(null);
+        });
+      }
+    }, [user]);
 
     const userId = user?.userId;
 
     const price = calculatePrice(selectedPlan, billingInterval);
-    const displayPrice = billingInterval === "YEARLY" 
-      ? `₹${price / 12}/month (₹${price} billed yearly)` 
-      : `₹${price}/month`;
 
-    const handlePayment = async () => {
+    const handlePayment = async (plan: "PRO" | "MAX") => {
     setLoading(true);
     try {
-      // Create order
       const { data } = await axios.post("/api/payment/create-order", {
         userId,
-        plan: selectedPlan,
+        plan,
         billingInterval,
       });
 
@@ -48,14 +65,13 @@ export default function PricingPage({ user }: { user: User | null }) {
           color: "#3399cc",
         },
         handler: async function (response: any) {
-          // Verify payment on backend
           try {
             await axios.post("/api/payment/verify", {
               razorpay_order_id: response.razorpay_order_id,
               razorpay_payment_id: response.razorpay_payment_id,
               razorpay_signature: response.razorpay_signature,
               userId,
-              plan: selectedPlan,
+              plan,
               billingInterval,
             });
             alert("Payment successful! Your plan is now active.");
@@ -72,13 +88,13 @@ export default function PricingPage({ user }: { user: User | null }) {
         alert("Payment failed: " + response.error.description);
       });
       razorpay.open();
-    } catch (error) {
-      alert("Failed to initiate payment");
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  };
+      } catch (error) {
+        alert("Failed to initiate payment");
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
+    };
 
     const handleAuthModal = (value: boolean) => {
         setAuthModal(value)
@@ -90,38 +106,44 @@ export default function PricingPage({ user }: { user: User | null }) {
                 router.push("/playground");
             } else {
                 setSelectedPlan(plan);
-                handlePayment();
+                handlePayment(plan);
             }
         } else {
             handleAuthModal(true)
         }
     }
 
+  const getPlanPrice = (planName: string) => {
+    if (planName === 'FREE') return { price: '₹0', unit: 'Lifetime' };
+    if (planName === 'PRO') {
+      return isMonthly 
+        ? { price: '₹499', unit: '/ month' }
+        : { price: '₹399', unit: '/ month' };
+    }
+    if (planName === 'MAX') {
+      return isMonthly 
+        ? { price: '₹999', unit: '/ month' }
+        : { price: '₹899', unit: '/ month' };
+    }
+    return { price: '₹0', unit: '' };
+  };
+
   const plans = [
     {
       id: 'free',
       name: 'FREE',
-      price: '₹0',
-      priceUnit: 'Lifetime',
-      billing: 'Unlimited',
       button: 'Start today',
       highlight: false
     },
     {
       id: 'pro',
       name: 'PRO',
-      price: '₹399',
-      priceUnit: '/ mo',
-      billing: '₹499 billed monthly',
       button: 'Upgrade',
       highlight: true
     },
     {
       id: 'max',
       name: 'MAX',
-      price: '₹899',
-      priceUnit: '/ mo',
-      billing: '₹999 billed monthly',
       button: 'Upgrade',
       highlight: false
     }
@@ -182,22 +204,49 @@ export default function PricingPage({ user }: { user: User | null }) {
                   {plan.name}
                 </h3>
                 <div className="text-center mb-4">
-                  <span className="text-4xl md:text-5xl font-bold">{plan.price}</span>
-                  {plan.priceUnit && (
-                    <span className="text-sm md:text-base text-slate-400 ml-1">{plan.priceUnit}</span>
+                  <span className="text-4xl md:text-5xl font-bold">{getPlanPrice(plan.name).price}</span>
+                  {getPlanPrice(plan.name).unit && (
+                    <span className="text-sm md:text-base text-slate-400 ml-1">{getPlanPrice(plan.name).unit}</span>
                   )}
                 </div>
-                <p className="text-slate-400 text-sm text-center mb-6">{plan.billing} <Switch checked={isMonthly} onCheckedChange={(v) => {setIsMonthly(v); setBillingInterval(v ? "MONTHLY" : "YEARLY")}} className="w-8 h-4 cursor-pointer" /></p>
+                <div className="text-slate-400 text-sm text-center mb-6 flex items-center justify-center gap-2">
+                  {plan.name !== "FREE" && (
+                    <>
+                      <span>Monthly</span>
+                      <Switch 
+                        checked={!isMonthly} 
+                        onCheckedChange={(v) => {
+                          setIsMonthly(!v); 
+                          setBillingInterval(!v ? "MONTHLY" : "YEARLY")
+                        }} 
+                        className="w-8 h-4 cursor-pointer" 
+                      />
+                      <span>Yearly</span>
+                    </>
+                  )}
+                  {plan.name === "FREE" && <span>Forever free</span>}
+                </div>
                 <button
-                  className={`w-full px-6 py-2.5 rounded transition-all duration-300 text-sm hover:scale-105 ${
+                  className={`w-full px-6 py-2.5 rounded transition-all duration-300 text-sm hover:scale-105 flex items-center gap-2 justify-center ${
                     plan.highlight
                       ? 'bg-slate-100 text-slate-900 hover:bg-white hover:shadow-lg hover:shadow-sky-500/10 font-medium'
                       : 'bg-transparent border border-sky-900/40 text-sky-200/70 hover:bg-sky-950/30 hover:border-sky-800/50'
                   }`}
                   disabled={loading}
-                  onClick={() => handleUpgrade(plan.name as "FREE" | "PRO" | "MAX")}
+                  onClick={() => {
+                    if (subscription?.status === 'active' && subscription.plan === "MAX") {
+                      router.push('/playground');
+                      return;
+                    }else{
+                      if (subscription?.status === 'active' && subscription.plan === plan.name) {
+                        router.push('/playground');
+                        return;
+                      }
+                    }
+                    handleUpgrade(plan.name as "FREE" | "PRO" | "MAX")
+                  }}
                 >
-                  {plan.button}
+                  {subscription?.status === 'active' && subscription.plan === plan.name ? "Playground" : plan.button} {subscription?.status === 'active' && subscription.plan === plan.name && <ArrowRight size={16} />}
                 </button>
               </div>
 
@@ -254,25 +303,50 @@ export default function PricingPage({ user }: { user: User | null }) {
               }`}>
                 {plan.name}
               </h3>
-              <div className="text-5xl font-bold mb-2">{plan.price}</div>
-              {plan.priceUnit && (
+              <div className="text-5xl font-bold mb-2">{getPlanPrice(plan.name).price}</div>
+              {getPlanPrice(plan.name).unit && (
                 <span className={`text-sm mb-1 ${plan.highlight ? 'text-slate-300' : 'text-slate-400'}`}>
-                  {plan.priceUnit}
+                  {getPlanPrice(plan.name).unit}
                 </span>
               )}
-              <div className={`text-sm mb-6 flex items-center gap-2 ${plan.highlight ? 'text-slate-300' : 'text-slate-400'}`}>
-                {plan.billing} {plan.name !== "FREE" ? <Switch checked={isMonthly} onCheckedChange={(v) => {setIsMonthly(v); setBillingInterval(v ? "MONTHLY" : "YEARLY")}} className='w-8 h-4 cursor-pointer' /> : ""}
+              <div className={`text-sm mb-6 flex items-center justify-center gap-2 ${plan.highlight ? 'text-slate-300' : 'text-slate-400'}`}>
+                {plan.name !== "FREE" && (
+                  <>
+                    <span>Monthly</span>
+                    <Switch 
+                      checked={!isMonthly} 
+                      onCheckedChange={(v) => {
+                        setIsMonthly(!v); 
+                        setBillingInterval(!v ? "MONTHLY" : "YEARLY")
+                      }} 
+                      className='w-8 h-4 cursor-pointer' 
+                    />
+                    <span>Yearly</span>
+                  </>
+                )}
+                {plan.name === "FREE" && <span>Forever free</span>}
               </div>
               <button
                 disabled={loading}
-                onClick={() => handleUpgrade(plan.name as "FREE" | "PRO" | "MAX")}
-                className={`w-full px-6 py-2.5 rounded transition-all duration-300 text-sm hover:scale-105 ${
+                onClick={() => {
+                  if (subscription?.status === 'active' && subscription.plan === "MAX") {
+                    router.push('/playground');
+                    return;
+                  }else{
+                    if (subscription?.status === 'active' && subscription.plan === plan.name) {
+                      router.push('/playground');
+                      return;
+                    }
+                  }
+                  handleUpgrade(plan.name as "FREE" | "PRO" | "MAX")
+                }}
+                className={`w-full px-6 py-2.5 rounded transition-all duration-300 text-sm hover:scale-105 flex items-center gap-2 justify-center ${
                   plan.highlight
                     ? 'bg-slate-100 text-slate-900 hover:bg-white hover:shadow-lg hover:shadow-sky-500/10 font-medium'
                     : 'bg-transparent border border-sky-900/40 text-sky-200/70 hover:bg-sky-950/30 hover:border-sky-800/50'
                 }`}
               >
-                {plan.button}
+                {subscription?.status === 'active' && subscription.plan === plan.name ? "Playground" : plan.button} {subscription?.status === 'active' && subscription.plan === plan.name && <ArrowRight size={16} />}
               </button>
             </div>
           ))}

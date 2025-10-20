@@ -14,7 +14,6 @@ export async function POST(request: NextRequest) {
       billingInterval,
     } = await request.json();
 
-    // Verify signature
     const secret = process.env.RAZORPAY_KEY_SECRET!;
     const generatedSignature = crypto
       .createHmac("sha256", secret)
@@ -28,7 +27,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Calculate validity period
     const now = new Date();
     const validUntil = new Date(now);
     if (billingInterval === "MONTHLY") {
@@ -39,7 +37,6 @@ export async function POST(request: NextRequest) {
 
     const credits = PLAN_CONFIG[plan as keyof typeof PLAN_CONFIG].credits;
 
-    // Update subscription
     await prisma.subscription.upsert({
       where: { userId },
       update: {

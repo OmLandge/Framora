@@ -135,7 +135,6 @@ export default function P5Wrapper({ sketchCode, dimensions, handleRetry, userTie
             setIsRecording(false);
         };
         
-        // Reset animation to beginning
         if(p5Ref.current) {
             p5Ref.current.frameCount = 0;
         }
@@ -143,7 +142,6 @@ export default function P5Wrapper({ sketchCode, dimensions, handleRetry, userTie
         mediaRecorder.start();
         setIsRecording(true);
         
-        // Auto-stop after duration
         setTimeout(() => {
             if(mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
                 mediaRecorderRef.current.stop();

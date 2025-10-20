@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import Razorpay from "razorpay";
-import { PLAN_CONFIG, calculatePrice } from "@/lib/plans";
+import { calculatePrice } from "@/lib/plans";
 
 const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID!,
+  key_id: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID!,
   key_secret: process.env.RAZORPAY_KEY_SECRET!,
 });
 
@@ -18,8 +18,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Calculate total amount
     const amount = calculatePrice(plan, billingInterval);
+
     
     if (amount === 0) {
       return NextResponse.json(
@@ -28,11 +28,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Create Razorpay order
     const order = await razorpay.orders.create({
-      amount: amount * 100, // Convert to paise
+      amount: amount * 100,
       currency: "INR",
-      receipt: `order_${userId}_${Date.now()}`,
+      receipt: `order_${userId.substring(0, 10)}_${Date.now()}`,
       notes: {
         userId,
         plan,

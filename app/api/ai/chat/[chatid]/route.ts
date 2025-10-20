@@ -6,16 +6,13 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ chatid: string }> }
 ) {
-  // Await the params
   const { chatid } = await params;
 
   const user = await syncUser();
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  
-  console.log("Fetching messages for chatId:", chatid);
-  
+    
   try {
     const messages = await prisma.message.findMany({
       where: {

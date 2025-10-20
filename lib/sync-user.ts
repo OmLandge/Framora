@@ -1,5 +1,5 @@
 import { currentUser } from '@clerk/nextjs/server'
-import prisma from '@/lib/prisma' // Adjust path to your prisma singleton
+import prisma from '@/lib/prisma'
 
 export async function syncUser() {
   const clerkUser = await currentUser()
@@ -8,7 +8,6 @@ export async function syncUser() {
     return null
   }
 
-  // Always upsert to keep data in sync
   const user = await prisma.user.upsert({
     where: { userId: clerkUser.id },
     update: {
@@ -26,10 +25,21 @@ export async function syncUser() {
     },
   })
 
+  const subscription = await prisma.subscription.findUnique({
+    where: { userId: user.userId },
+  })
+
+  if(!subscription){
+    await prisma.subscription.create({
+      data: {
+        userId: user.userId,
+      },
+    })
+  }
+
   return user
 }
 
-// Alternative: Ensure user exists and return their data
 export async function ensureUser() {
   const clerkUser = await currentUser()
 
