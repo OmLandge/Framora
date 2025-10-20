@@ -3,17 +3,95 @@ import { User } from '@/lib/types';
 import { Check, Gem, X } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import AuthModal from './auth-modal';
+import { Switch } from './ui/switch';
+import { calculatePrice } from '@/lib/plans';
+import axios from 'axios';
+import { useRouter } from 'next/navigation';
 
 export default function PricingPage({ user }: { user: User | null }) {
+    const [loading, setLoading] = useState(false);
+    const [selectedPlan, setSelectedPlan] = useState<"PRO" | "MAX">("PRO");
     const [authModal, setAuthModal] = useState(false);
+    const [isMonthly, setIsMonthly] = useState(false);
+    const [billingInterval, setBillingInterval] = useState<"MONTHLY" | "YEARLY">("MONTHLY");
+    const router = useRouter();
+
+    const userId = user?.userId;
+
+    const price = calculatePrice(selectedPlan, billingInterval);
+    const displayPrice = billingInterval === "YEARLY" 
+      ? `₹${price / 12}/month (₹${price} billed yearly)` 
+      : `₹${price}/month`;
+
+    const handlePayment = async () => {
+    setLoading(true);
+    try {
+      // Create order
+      const { data } = await axios.post("/api/payment/create-order", {
+        userId,
+        plan: selectedPlan,
+        billingInterval,
+      });
+
+      const options = {
+        key: data.razorpayKeyId,
+        amount: data.amount,
+        currency: data.currency,
+        order_id: data.orderId,
+        name: "Framora",
+        description: `${selectedPlan} Plan - ${billingInterval === "YEARLY" ? "Yearly" : "Monthly"}`,
+        prefill: {
+          name: user?.firstName + " " + user?.lastName,
+          email: user?.email,
+        },
+        theme: {
+          color: "#3399cc",
+        },
+        handler: async function (response: any) {
+          // Verify payment on backend
+          try {
+            await axios.post("/api/payment/verify", {
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+              userId,
+              plan: selectedPlan,
+              billingInterval,
+            });
+            alert("Payment successful! Your plan is now active.");
+            window.location.reload();
+          } catch (error) {
+            alert("Payment verification failed. Please contact support.");
+            console.error(error);
+          }
+        },
+      };
+
+      const razorpay = new (window as any).Razorpay(options);
+      razorpay.on("payment.failed", function (response: any) {
+        alert("Payment failed: " + response.error.description);
+      });
+      razorpay.open();
+    } catch (error) {
+      alert("Failed to initiate payment");
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
     const handleAuthModal = (value: boolean) => {
         setAuthModal(value)
     }
 
-    const handleUpgrade = (planId: string) => {
+    const handleUpgrade = (plan: "FREE" | "PRO" | "MAX") => {
         if (user) {
-            // upgrade logic
+            if (plan === "FREE") {
+                router.push("/playground");
+            } else {
+                setSelectedPlan(plan);
+                handlePayment();
+            }
         } else {
             handleAuthModal(true)
         }
@@ -109,13 +187,15 @@ export default function PricingPage({ user }: { user: User | null }) {
                     <span className="text-sm md:text-base text-slate-400 ml-1">{plan.priceUnit}</span>
                   )}
                 </div>
-                <p className="text-slate-400 text-sm text-center mb-6">{plan.billing}</p>
+                <p className="text-slate-400 text-sm text-center mb-6">{plan.billing} <Switch checked={isMonthly} onCheckedChange={(v) => {setIsMonthly(v); setBillingInterval(v ? "MONTHLY" : "YEARLY")}} className="w-8 h-4 cursor-pointer" /></p>
                 <button
                   className={`w-full px-6 py-2.5 rounded transition-all duration-300 text-sm hover:scale-105 ${
                     plan.highlight
                       ? 'bg-slate-100 text-slate-900 hover:bg-white hover:shadow-lg hover:shadow-sky-500/10 font-medium'
                       : 'bg-transparent border border-sky-900/40 text-sky-200/70 hover:bg-sky-950/30 hover:border-sky-800/50'
                   }`}
+                  disabled={loading}
+                  onClick={() => handleUpgrade(plan.name as "FREE" | "PRO" | "MAX")}
                 >
                   {plan.button}
                 </button>
@@ -180,11 +260,12 @@ export default function PricingPage({ user }: { user: User | null }) {
                   {plan.priceUnit}
                 </span>
               )}
-              <div className={`text-sm mb-6 ${plan.highlight ? 'text-slate-300' : 'text-slate-400'}`}>
-                {plan.billing}
+              <div className={`text-sm mb-6 flex items-center gap-2 ${plan.highlight ? 'text-slate-300' : 'text-slate-400'}`}>
+                {plan.billing} {plan.name !== "FREE" ? <Switch checked={isMonthly} onCheckedChange={(v) => {setIsMonthly(v); setBillingInterval(v ? "MONTHLY" : "YEARLY")}} className='w-8 h-4 cursor-pointer' /> : ""}
               </div>
               <button
-                onClick={() => handleUpgrade(plan.id)}
+                disabled={loading}
+                onClick={() => handleUpgrade(plan.name as "FREE" | "PRO" | "MAX")}
                 className={`w-full px-6 py-2.5 rounded transition-all duration-300 text-sm hover:scale-105 ${
                   plan.highlight
                     ? 'bg-slate-100 text-slate-900 hover:bg-white hover:shadow-lg hover:shadow-sky-500/10 font-medium'
