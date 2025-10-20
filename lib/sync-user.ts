@@ -33,6 +33,7 @@ export async function syncUser() {
     await prisma.subscription.create({
       data: {
         userId: user.userId,
+        lastResetAt: new Date(),
       },
     })
   }

@@ -7,11 +7,7 @@ import { Switch } from './ui/switch';
 import { calculatePrice } from '@/lib/plans';
 import axios from 'axios';
 import { useRouter } from 'next/navigation';
-
-interface Subscription {
-  status: "active" | "expired";
-  plan: "FREE" | "PRO" | "MAX";
-}
+import { Subscription } from '@/lib/types';
 
 export default function PricingPage({ user }: { user: User | null }) {
     const [loading, setLoading] = useState(false);

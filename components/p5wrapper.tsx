@@ -4,15 +4,9 @@ import p5 from "p5";
 import { useEffect, useRef, useState } from "react";
 import { Popover, PopoverContent } from "./ui/popover";
 import { PopoverTrigger } from "@radix-ui/react-popover";
+import { p5WrapperProps } from "@/lib/types";
 
-interface p5WrapperProps{
-    sketchCode: string;
-    dimensions: {width: number, height: number};
-    handleRetry: () => void;
-    userTier?: string;
-}
-
-export default function P5Wrapper({ sketchCode, dimensions, handleRetry, userTier = 'free' }: p5WrapperProps) {
+export default function P5Wrapper({ sketchCode, dimensions, handleRetry, userTier = 'FREE' }: p5WrapperProps) {
     const canvasRef = useRef<HTMLDivElement>(null);
     const p5Ref = useRef<p5 | null>(null);
     const [isRecording, setIsRecording] = useState(false);
@@ -32,7 +26,7 @@ export default function P5Wrapper({ sketchCode, dimensions, handleRetry, userTie
         }
         try {
             setError(false);
-            const showWatermark = userTier === 'free';
+            const showWatermark = userTier === 'FREE';
         const sketchFn = new Function('p', `
             p.setup = function() {
                 p.createCanvas(${dimensions.width}, ${dimensions.height});

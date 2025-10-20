@@ -22,6 +22,7 @@ export default function PlaygroundClient({ user }: PlaygroundClientProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const [retry, setRetry] = useState(false);
     const [activeView, setActiveView] = useState<"chat" | "preview">("chat");
+    const [userTier, setUserTier] = useState<"FREE" | "PRO" | "MAX">("FREE");
 
     const handleUpdate = (code: string) => {
         setSketchCode(code);
@@ -34,6 +35,17 @@ export default function PlaygroundClient({ user }: PlaygroundClientProps) {
     const handleChatRetry = () => {
         setRetry(false);
     };
+
+    useEffect(() => {
+        const fetchUserTier = async () => {
+            const response = await fetch(`/api/payment/get-subscription`);
+            const data = await response.json();
+            if(data.subscription && data.subscription.status === "active"){
+                setUserTier(data.subscription.plan);
+            }
+        };
+        fetchUserTier();
+    }, []);
 
     useEffect(() => {
         function updateDimensions() {
@@ -68,6 +80,7 @@ export default function PlaygroundClient({ user }: PlaygroundClientProps) {
                         sketchCode={sketchCode}
                         dimensions={dimensions}
                         handleRetry={handleRetry}
+                        userTier={userTier}
                     />
                 </div>
             </div>

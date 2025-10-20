@@ -2,18 +2,14 @@
 import { useEffect, useState } from 'react';
 import { Sidebar, Gift, Gem } from 'lucide-react';
 import Image from 'next/image';
-import { User as usertype } from '@/lib/types';
+import { Chat, User as usertype } from '@/lib/types';
 import Link from 'next/link';
 
-interface Chat {
-  id: string;
-  title: string;
-  updatedAt: Date;
-}
 
 export default function HoverSidebar({ userDetails }: { userDetails: usertype | null }) {
   const [isOpen, setIsOpen] = useState(false);
   const [chats, setChats] = useState<Chat[]>();
+  const [userTier, setUserTier] = useState("Free");
 
   useEffect(() => {
     if(!userDetails){
@@ -25,6 +21,14 @@ export default function HoverSidebar({ userDetails }: { userDetails: usertype | 
       setChats(data.chats);
     };
     fetchChats();
+    const fetchUserTier = async () => {
+      const response = await fetch(`/api/payment/get-subscription`);
+      const data = await response.json();
+      if(data.subscription && data.subscription.status === "active"){
+        setUserTier(data.subscription.plan);
+      }
+    };
+    fetchUserTier();
   }, [userDetails]);
 
     
@@ -35,7 +39,7 @@ export default function HoverSidebar({ userDetails }: { userDetails: usertype | 
   const user = {
     name: userDetails.firstName + " " + userDetails.lastName,
     email: userDetails.email,
-    tier: "Free"
+    tier: userTier
   };
 
   return (
@@ -112,7 +116,7 @@ export default function HoverSidebar({ userDetails }: { userDetails: usertype | 
                   {user.name}
                 </div>
                 <div className="flex items-center gap-1.5 mt-0.5">
-                  {user.tier === "Free" ? <Gift size={12} className="text-yellow-500/60" /> : <Gem size={12} className="text-yellow-500" />}
+                  {user.tier === "FREE" ? <Gift size={12} className="text-yellow-500/60" /> : <Gem size={12} className="text-yellow-500" />}
                   <span className="text-gray-400 text-xs">{user.tier} Plan</span>
                 </div>
               </div>

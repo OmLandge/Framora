@@ -1,36 +1,144 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Framora
 
-## Getting Started
+Framora is an AI-powered 2D animation SaaS product.  
+Users can enter a text prompt, and Framora’s LLM will generate a 2D animation dynamically.  
+The LLM returns p5.js sketch code, which is rendered on a canvas.  
+The canvas is recorded using the MediaRecorder API, allowing users to export the animation as a .webm file.  
+Users can adjust the animation duration and FPS as needed.
 
-First, run the development server:
+---
+
+## Features
+
+- AI-generated 2D animations from text prompts  
+- Uses LLM to produce p5.js sketch code  
+- Canvas recording and export in .webm format  
+- Adjustable duration and FPS  
+- Authentication via Clerk  
+- Payments handled through Razorpay  
+- Database management with Prisma and PostgreSQL  
+- Built using Next.js  
+- Bun for package management and development
+
+---
+
+## Project Structure
+
+```
+
+framora/
+├── app/
+│   ├── api/
+│   │   ├── ai/
+│   │   ├── cron/
+│   │   ├── payment/
+│   │   ├── webhook/
+│   ├── helper/
+│   ├── playground/
+│   ├── upgrade/
+│   ├── layout.tsx
+│   └── page.tsx
+│
+├── components/
+│
+├── lib/
+│   ├── checkSubscription.ts
+│   ├── credits.ts
+│   ├── plans.ts
+│   ├── prisma.ts
+│   ├── prompt.ts
+│   ├── sync-user.ts
+│   ├── types.ts
+│   └── utils.ts
+│
+├── prisma/
+│
+├── public/
+│
+├── .env.example
+└── .env
+
+````
+
+---
+
+## Getting Started Locally
+
+Follow these steps to set up Framora locally:
+
+### 1. Clone the repository
+```bash
+git clone https://github.com/yourusername/framora.git
+cd framora
+````
+
+### 2. Install dependencies
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
+bun install
+```
+
+### 3. Set up environment variables
+
+Copy the example environment file and fill in your details:
+
+```bash
+cp .env.example .env
+```
+
+Make sure to update the keys in `.env`
+
+### 4. Set up the database with Prisma
+
+```bash
+bunx prisma migrate dev
+bunx prisma generate
+```
+
+### 5. Start the development server
+
+```bash
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The app will be available at [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Tech Stack
 
-## Learn More
+| Layer            | Technology               |
+| ---------------- | ------------------------ |
+| Frontend         | Next.js, Tailwind CSS, shadCn    |
+| Authentication   | Clerk                    |
+| ORM              | Prisma                   |
+| Database         | PostgreSQL               |
+| Payments         | Razorpay                 |
+| AI / LLM         | Github Models API |
+| Animation Engine | p5.js                    |
+| Runtime          | Bun                      |
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## How It Works
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. User enters a prompt (for example: “a bouncing ball across the screen”).
+2. The LLM generates corresponding p5.js sketch code.
+3. Framora runs the sketch inside a canvas element.
+4. The animation is recorded with the MediaRecorder API.
+5. User can export the animation as a .webm file.
+6. Users can upgrade to higher plans for better model access and increased request limits.
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Support
+
+For issues, suggestions, or feature requests, please open an issue or create a pull request on the GitHub repository.<br>
+Contributions are welcome and encouraged.
+
+---
+
+## License
+
+MIT License © 2025 Framora

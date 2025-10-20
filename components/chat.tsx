@@ -4,30 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { User } from "@/lib/types";
 import NextImage from "next/image";
-
-interface Message {
-  content: string;
-  role: "user" | "assistant";
-}
-
-interface DisplayMessage {
-  role: "user" | "assistant";
-  content?: string;
-}
-
-interface ChatProps {
-  updateSketchCode: (code: string) => void;
-  handleRetry: () => void;
-  retry: boolean;
-  queryPrompt: string;
-  queryChatId: string;
-  user: User;
-}
-
-interface Credit{
-  creditsRemaining: number;
-  lastResetAt: Date;
-}
+import { Message, DisplayMessage, ChatProps, Credit } from "@/lib/types";
 
 const createChat = async (title: string, user: User) => {
     if (!user) {

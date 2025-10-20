@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import prisma from "@/lib/prisma";
 import { syncUser } from "@/lib/sync-user";
 import { checkAndExpireSubscription } from "@/lib/checkSubscription";
 
