@@ -97,7 +97,7 @@ export default function HoverSidebar({ userDetails }: { userDetails: usertype | 
                             key={chat.id}
                             className="text-gray-400 hover:text-white hover:bg-zinc-800 text-sm px-3 py-2 rounded-lg cursor-pointer transition-colors block"
                             >
-                            {chat.title.length > 20 ? chat.title.substring(0, 20) + "..." : chat.title}
+                            {chat.title.length > 40 ? chat.title.substring(0, 40) + "..." : chat.title}
                         </Link>
                     ))}
                     </div>
