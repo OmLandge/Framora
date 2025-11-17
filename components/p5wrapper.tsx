@@ -130,6 +130,7 @@ export default function P5Wrapper({ sketchCode, dimensions, handleRetry, userTie
         };
         
         if(p5Ref.current) {
+            //@ts-ignore
             p5Ref.current.frameCount = 0;
         }
         
