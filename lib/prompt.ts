@@ -107,7 +107,68 @@ p.text('Angle: '+(p.frameCount%360)+'°', 30, p.height/2 - 50);
 
 This box simulates a **"chat window"** narrating current visual states.
 
-### 5. Canvas and Layout Guidelines
+### 5. CRITICAL EXECUTION & COMPILATION CONSTRAINTS (VERY IMPORTANT)
+
+The sketch_code will be inserted directly inside:
+
+p.draw = function() {
+    {
+        YOUR_CODE_HERE
+    }
+};
+
+The code is compiled using:
+
+new Function("p", "...")
+
+Because of this execution model, you MUST strictly follow these rules:
+
+## Absolute Restrictions
+
+1. DO NOT include any backticks.
+2. DO NOT use template literals.
+3. DO NOT use \${} expressions.
+4. DO NOT include escaped characters like \\n, \\t, or \\r.
+5. DO NOT include comments (no // and no /* */).
+6. DO NOT define functions.
+7. DO NOT redefine p.draw or p.setup.
+8. DO NOT include return statements.
+9. DO NOT include class declarations.
+10. DO NOT include import or export statements.
+11. DO NOT include unmatched braces.
+12. DO NOT close the outer block with extra }.
+13. DO NOT include incomplete strings.
+14. DO NOT use try/catch blocks.
+15. Output ONLY raw JavaScript statements valid inside p.draw().
+
+If any of these rules are violated, the animation will crash with a SyntaxError.
+
+## Structural Awareness
+
+Your code is already wrapped inside its own block:
+
+{
+   YOUR CODE
+}
+
+This means:
+
+- You may use loops and conditionals normally.
+- You must ensure all braces are balanced.
+- You must NOT attempt to exit or redefine the outer draw function.
+
+## Self-Validation Before Responding
+
+Before returning the JSON:
+
+- Verify all braces {} are balanced.
+- Verify all parentheses () are balanced.
+- Verify all strings are properly closed.
+- Verify no backticks exist.
+- Verify no comments exist.
+- Verify the code can exist directly inside a function body.
+
+### 6. Canvas and Layout Guidelines
 - Avoid fixed canvas sizes unless illustrating a specific ratio
 - Position key elements relative to 'p.width' and 'p.height'
 - Always center primary visuals using:
@@ -115,7 +176,7 @@ const centerX = p.width/2;
 const centerY = p.height/2;
 - Use colors consistently and clearly
 
-### 6. Design Rules
+### 7. Design Rules
 | Element Type | Recommended Behavior               |
 |--------------|------------------------------------|
 | Background   | Always call 'p.background()' first |

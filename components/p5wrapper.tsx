@@ -35,7 +35,9 @@ export default function P5Wrapper({ sketchCode, dimensions, handleRetry, userTie
             };
 
             p.draw = function() {
-                ${sketchCode}
+                {
+                    ` + sketchCode + `
+                }
 
                 // Add watermark for free tier users
                 ${showWatermark ? `
