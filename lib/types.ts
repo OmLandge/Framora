@@ -21,11 +21,12 @@ export interface DisplayMessage {
 
 export interface ChatProps {
   updateSketchCode: (code: string) => void;
-  handleRetry: () => void;
+  handleRetry: (errorMessage?: string) => void;
   retry: boolean;
   queryPrompt: string;
   queryChatId: string;
   user: User;
+  errorMessage?: string;
 }
 
 export interface Credit{
@@ -36,7 +37,7 @@ export interface Credit{
 export interface p5WrapperProps{
     sketchCode: string;
     dimensions: {width: number, height: number};
-    handleRetry: () => void;
+    handleRetry: (errorMessage?: string) => void;
     userTier?: "FREE" | "PRO" | "MAX";
 }
 

@@ -21,6 +21,7 @@ export default function PlaygroundClient({ user }: PlaygroundClientProps) {
     const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
     const containerRef = useRef<HTMLDivElement>(null);
     const [retry, setRetry] = useState(false);
+    const [errorMessage, setErrorMessage] = useState("");
     const [activeView, setActiveView] = useState<"chat" | "preview">("chat");
     const [userTier, setUserTier] = useState<"FREE" | "PRO" | "MAX">("FREE");
 
@@ -28,8 +29,9 @@ export default function PlaygroundClient({ user }: PlaygroundClientProps) {
         setSketchCode(code);
     };
 
-    const handleRetry = () => {
+    const handleRetry = (errorMsg?: string) => {
         setRetry(true);
+        setErrorMessage(errorMsg || "");
     };
 
     const handleChatRetry = () => {
@@ -73,6 +75,7 @@ export default function PlaygroundClient({ user }: PlaygroundClientProps) {
                         queryPrompt={queryPrompt}
                         queryChatId={queryChatId}
                         user={user}
+                        errorMessage={errorMessage}
                     />
                 </div>
                 <div className={`${activeView === "chat" ? "hidden" : "block"} md:block md:col-span-4`} ref={containerRef}>

@@ -73,7 +73,7 @@ const saveMessage = async (chatId: string, role: "user" | "assistant", content: 
 };
 
 
-export function Chat({ updateSketchCode, handleRetry, retry, queryPrompt, queryChatId, user }: ChatProps) {
+export function Chat({ updateSketchCode, handleRetry, retry, queryPrompt, queryChatId, user, errorMessage }: ChatProps) {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [displayMessages, setDisplayMessages] = useState<DisplayMessage[]>([]);
@@ -112,7 +112,10 @@ export function Chat({ updateSketchCode, handleRetry, retry, queryPrompt, queryC
 
     let userMessage: Message = { content: input, role: "user" };
     if (isRetry){
-      userMessage = { content: "There was an error in the previous attempt, please fix it", role: "user" };
+      const retryText = errorMessage 
+        ? `There was an error in the previous attempt: "${errorMessage}". Please fix it.`
+        : "There was an error in the previous attempt, please fix it";
+      userMessage = { content: retryText, role: "user" };
     }
     const assistantPlaceholder: DisplayMessage = { role: "assistant", content: undefined };
 

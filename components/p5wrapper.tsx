@@ -15,6 +15,7 @@ export default function P5Wrapper({ sketchCode, dimensions, handleRetry, userTie
     const [duration, setDuration] = useState(10);
     const [fps, setFps] = useState(30);
     const [error, setError] = useState(false);
+    const [errorMessage, setErrorMessage] = useState("");
     const [isDownloadDisabled, setIsDownloadDisabled] = useState(true);
 
     useEffect(() => {
@@ -83,6 +84,8 @@ export default function P5Wrapper({ sketchCode, dimensions, handleRetry, userTie
             p5Ref.current = p5Instance;
         } catch (error) {
             setError(true);
+            const errorMsg = error instanceof Error ? error.message : String(error);
+            setErrorMessage(errorMsg);
             console.error("Error creating p5 instance:", error);
         }
 
@@ -147,7 +150,7 @@ export default function P5Wrapper({ sketchCode, dimensions, handleRetry, userTie
         <div className="flex justify-center items-center w-full h-full">
             <div className="w-[calc(100%-50px)] h-[calc(100%-50px)] rounded-lg overflow-hidden mt-2 relative">
                 <div className="w-full h-full" ref={canvasRef}></div>
-                {error && <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-zinc-300">Error creating animation <button className="bg-zinc-600/50 border border-zinc-500/50 rounded-full p-2 px-4 hover:bg-zinc-500/50 hover:text-zinc-200 transition-colors ml-2" onClick={handleRetry}>Retry</button></div>}
+                {error && <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-zinc-300">Error creating animation <button className="bg-zinc-600/50 border border-zinc-500/50 rounded-full p-2 px-4 hover:bg-zinc-500/50 hover:text-zinc-200 transition-colors ml-2" onClick={() => handleRetry(errorMessage)}>Retry</button></div>}
                 <div className="absolute top-2 left-1/2 -translate-x-1/2">
                 <Popover>
                     <PopoverTrigger className="cursor-pointer text-white bg-zinc-800/50 border border-zinc-600/50 shadow-lg rounded-full p-2 px-4 flex items-center justify-center text-xs font-extralight hover:bg-zinc-700/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled={isDownloadDisabled}>
