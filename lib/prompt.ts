@@ -95,15 +95,15 @@ const x = p.width/2 + Math.cos(angle)*100;
 const y = p.height/2 + Math.sin(angle)*100;
 
 ### 4. Message Panel on Left (Optional)
-When appropriate, display a "state box" or message on the **left side** of the canvas showing the current phase, frame, or state.
+When appropriate, display a "state box" / legend / info panel on the **top-left** of the canvas (with padding from the top and left edges) showing the current phase, frame, or state.
 
 Example pattern:
 p.fill(20);
-p.rect(20, p.height/2 - 60, 160, 120, 10);
+p.rect(20, 20, 180, 90, 10);
 p.fill(255);
 p.textAlign(p.LEFT,p.TOP);
 p.textSize(14);
-p.text('Angle: '+(p.frameCount%360)+'°', 30, p.height/2 - 50);
+p.text('Angle: '+(p.frameCount%360)+'°', 30, 30);
 
 This box simulates a **"chat window"** narrating current visual states.
 
@@ -175,6 +175,8 @@ Before returning the JSON:
 const centerX = p.width/2;
 const centerY = p.height/2;
 - Use colors consistently and clearly
+- Prefer a minimal palette with subtle light accent colors (not monotone)
+- Ensure contrast is always readable (e.g., dark background -> light text; light background -> dark text)
 
 ### 7. Design Rules
 | Element Type | Recommended Behavior               |
